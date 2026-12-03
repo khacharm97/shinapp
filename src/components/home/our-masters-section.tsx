@@ -6,9 +6,12 @@ import masterImg from '@/assets/master.webp'
 import { InfiniteSliderSection } from './infinite-slider-section'
 import { useGetHomeMastersQuery } from '@/store/api/authApi'
 import type { Master } from '@/types'
+import { FavoriteButton } from '@/components/favorites/favorite-button'
+import { useAppSelector } from '@/store/hooks'
 
 export function OurMastersSection() {
   const { t } = useTranslation()
+  const currentUserId = useAppSelector((s) => s.auth.user?.id)
   const { data, isLoading } = useGetHomeMastersQuery({ limit: 6 })
 
   const getLocalizedSkills = (skills?: string[] | null) => {
@@ -50,7 +53,10 @@ export function OurMastersSection() {
           key={`${master.id}-${index}`} 
           className="w-[200px] md:w-[240px] max-w-[200px] md:max-w-[240px] flex-shrink-0 snap-start bg-background flex flex-col group cursor-pointer block"
         >
-          <div className="overflow-hidden rounded-md mb-2">
+          <div className="relative overflow-hidden rounded-md mb-2">
+            {master.id !== currentUserId && (
+              <FavoriteButton kind="master" id={master.id} className="absolute top-2 end-2 z-10" />
+            )}
             <img 
               src={master.avatarUrl ? getImageUrl(master.avatarUrl) || "" : masterImg} 
               alt={master.name || "Master"} 

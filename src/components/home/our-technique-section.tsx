@@ -6,9 +6,12 @@ import techniqueImg from '@/assets/technique.webp'
 import { InfiniteSliderSection } from './infinite-slider-section'
 import { useGetHomeTechniquesQuery } from '@/store/api/authApi'
 import type { Technique } from '@/types'
+import { FavoriteButton } from '@/components/favorites/favorite-button'
+import { useAppSelector } from '@/store/hooks'
 
 export function OurTechniqueSection() {
   const { t } = useTranslation()
+  const currentUserId = useAppSelector((s) => s.auth.user?.id)
   const { data, isLoading } = useGetHomeTechniquesQuery({ limit: 6 })
 
   if (isLoading) {
@@ -37,7 +40,10 @@ export function OurTechniqueSection() {
           key={`${technique.id}-${index}`}
           className="w-[200px] md:w-[240px] flex-shrink-0 snap-start bg-background flex flex-col group cursor-pointer"
         >
-          <div className="overflow-hidden rounded-lg mb-2">
+          <div className="relative overflow-hidden rounded-lg mb-2">
+            {technique.ownerId !== currentUserId && (
+              <FavoriteButton kind="technique" id={technique.id} className="absolute top-2 end-2 z-10" />
+            )}
             <img
               src={technique.imageUrls?.[0] ? getImageUrl(technique.imageUrls[0]) || "" : techniqueImg}
               alt={technique.name}
