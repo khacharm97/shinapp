@@ -5,7 +5,7 @@ import { useRequireLogin } from "@/components/auth/login-required-context";
 import { AnnouncementCardLink } from "@/components/announcements/announcement-card-link";
 import { useAppSelector } from "@/store/hooks";
 import { useTranslation } from "react-i18next";
-import { Loader2, MapPin, Star, CheckCircle2, Clock, Phone, ArrowLeft, ImagePlus, FileText, Calendar as CalendarIcon, MessageSquare, BadgeCheck, Building2, Globe, Instagram, Facebook, Users, Wrench, Megaphone } from "lucide-react";
+import { Loader2, MapPin, Star, CheckCircle2, Clock, Phone, ArrowLeft, ImagePlus, FileText, Calendar as CalendarIcon, MessageSquare, BadgeCheck, Building2, Globe, Instagram, Facebook, Users, Wrench, Megaphone, Zap, CreditCard, Package, Moon, Layers } from "lucide-react";
 import { ImageViewer } from "@/components/image-viewer";
 import { useGetUserByIdQuery, useGetSkillsQuery, useGetProfileQuery, useGetMasterReviewsQuery, useGetMasterBusyDatesQuery } from "@/store/api/authApi";
 import { DayPicker } from "react-day-picker";
@@ -130,6 +130,15 @@ export default function UserDetailsPageContent() {
     (info.website || info.socialInstagram || info.socialFacebook ||
       (info.workingPlaces && info.workingPlaces.length > 0) ||
       (typeof info.workersCount === "number" && info.workersCount > 0));
+
+  const workPreferences = [
+    { key: "largeScale", icon: Building2, label: t("pref_large_scale", "Large-scale projects") },
+    { key: "urgentOrders", icon: Zap, label: t("pref_urgent_orders", "Takes urgent orders") },
+    { key: "onlinePay", icon: CreditCard, label: t("pref_online_pay", "Accepts online payment") },
+    { key: "buyMaterial", icon: Package, label: t("pref_buy_material", "Buys the materials") },
+    { key: "nightShift", icon: Moon, label: t("pref_night_shift", "Works night shifts") },
+    { key: "multipleJobs", icon: Layers, label: t("pref_multiple_jobs", "Takes several jobs at once") },
+  ].filter(({ key }) => info[key] === true);
 
   // A plain client may have nothing public beyond the header.
   const hasDetails =
@@ -406,6 +415,28 @@ export default function UserDetailsPageContent() {
                       className="bg-slate-100 dark:bg-zinc-800 text-slate-800 dark:text-gray-200 px-4 py-2 rounded-md text-sm font-medium"
                     >
                       {getSkillTranslation(skill)}
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {/* Work preferences: the switches the master turned on in profile settings */}
+            {isMasterUser && workPreferences.length > 0 && (
+              <section className="pt-8 border-t border-slate-100 dark:border-zinc-800">
+                <h2 className="text-2xl font-bold text-brand mb-6">
+                  {t("work_preferences", "Work preferences")}
+                </h2>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                  {workPreferences.map(({ key, icon: Icon, label }) => (
+                    <div
+                      key={key}
+                      className="flex items-center gap-3 rounded-lg border border-slate-100 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-900 px-4 py-3"
+                    >
+                      <span className="flex items-center justify-center w-9 h-9 rounded-full bg-brand/10 text-brand shrink-0">
+                        <Icon className="w-4 h-4" />
+                      </span>
+                      <span className="text-sm font-medium text-slate-800 dark:text-gray-200">{label}</span>
                     </div>
                   ))}
                 </div>
