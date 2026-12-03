@@ -17,6 +17,7 @@ import type { LocalizedString, Master } from "@/types";
 import { getLocalizedName, isTopRated } from "@/utils";
 import { SEO } from "@/components/seo";
 import { useCardLink } from "@/lib/use-card-link";
+import { FavoriteButton } from "@/components/favorites/favorite-button";
 
 // Manager contact details
 const MANAGER_PHONE = "+37493233402";
@@ -131,6 +132,9 @@ export default function MastersPageContent() {
                   <div className="absolute top-0 end-0 bg-brand text-white text-xs font-bold px-3 py-1 rounded-bl-lg z-10 shadow-sm">
                     {t("profile_this_is_you", "Your Profile")}
                   </div>
+                )}
+                {!isCurrentUser && (
+                  <FavoriteButton kind="master" id={master.id} className="absolute top-3 end-3 z-10" />
                 )}
                 
                 {/* Profile Image */}

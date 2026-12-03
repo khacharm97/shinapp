@@ -19,6 +19,7 @@ import { SEO } from '@/components/seo';
 import { CreateOrderModal } from "@/components/orders/CreateOrderModal";
 import { ReviewCard, type Review } from "@/components/reviews/ReviewCard";
 import techniqueImg from '@/assets/technique.webp';
+import { FavoriteButton } from "@/components/favorites/favorite-button";
 
 const MANAGER_PHONE = "+37493233402";
 
@@ -255,6 +256,9 @@ export default function UserDetailsPageContent() {
                       <FileText className="w-4 h-4 me-2" />
                       {t("propose_order", "Propose Order")}
                     </Button>
+                  )}
+                  {isMasterUser && !isOwnPage && (
+                    <FavoriteButton kind="master" id={user.id} variant="button" className="w-full md:w-auto" />
                   )}
                   {!isOwnPage && (
                     <Button

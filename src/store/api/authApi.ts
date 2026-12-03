@@ -3,7 +3,7 @@ import type { BaseQueryApi, FetchArgs } from '@reduxjs/toolkit/query';
 import type { RootState } from '../index';
 import { logout } from '../slices/authSlice';
 import { io } from 'socket.io-client';
-import type { Notification as AppNotification, MastersQueryArgs, Master, Technique, TechniquesQueryArgs } from '@/types';
+import type { Notification as AppNotification, MastersQueryArgs, Master, Technique, TechniquesQueryArgs, FavoriteIds, FavoriteMaster } from '@/types';
 import i18n from '@/i18n';
 import { localizeNotification } from '@/lib/notification-i18n';
 
@@ -76,7 +76,8 @@ export const authApi = createApi({
     'Profile',
     'Techniques',
     'MyTechniques',
-    'BusyDays'],
+    'BusyDays',
+    'Favorites'],
   endpoints: (builder) => ({
     getProfile: builder.query({
       query: () => 'profile',
@@ -499,6 +500,39 @@ export const authApi = createApi({
       }),
       invalidatesTags: ['MyTechniques', 'Techniques'],
     }),
+    // Favorites: ids mark the heart buttons on cards, the full list fills the favorites page.
+    getFavoriteIds: builder.query<FavoriteIds, void>({
+      query: () => 'favorites/ids',
+      providesTags: ['Favorites'],
+    }),
+    getFavorites: builder.query<{ masters: FavoriteMaster[]; techniques: Technique[] }, void>({
+      query: () => 'favorites',
+      providesTags: ['Favorites'],
+    }),
+    toggleFavorite: builder.mutation<{ success?: boolean }, { kind: 'master' | 'technique'; id: string; saved: boolean }>({
+      query: ({ kind, id, saved }) => ({
+        url: `favorites/${kind === 'master' ? 'masters' : 'techniques'}/${id}`,
+        method: saved ? 'POST' : 'DELETE',
+      }),
+      // Flip the heart right away; roll back if the request fails.
+      async onQueryStarted({ kind, id, saved }, { dispatch, queryFulfilled }) {
+        const key = kind === 'master' ? 'masterIds' : 'techniqueIds';
+        const patch = dispatch(
+          authApi.util.updateQueryData('getFavoriteIds', undefined, (draft) => {
+            const ids = new Set(draft[key]);
+            if (saved) ids.add(id);
+            else ids.delete(id);
+            draft[key] = [...ids];
+          }),
+        );
+        try {
+          await queryFulfilled;
+        } catch {
+          patch.undo();
+        }
+      },
+      invalidatesTags: ['Favorites'],
+    }),
     deleteTechnique: builder.mutation<{ success?: boolean }, string>({
       query: (id) => ({
         url: `profile/techniques/${id}`,
@@ -568,5 +602,8 @@ export const {
   useCreateTechniqueMutation,
   useUpdateTechniqueMutation,
   useDeleteTechniqueMutation,
+  useGetFavoriteIdsQuery,
+  useGetFavoritesQuery,
+  useToggleFavoriteMutation,
 } = authApi;
 

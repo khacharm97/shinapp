@@ -6,7 +6,7 @@ import { useAppSelector } from "@/store/hooks";
 import { useRequireLogin } from "@/components/auth/login-required-context";
 import { cn } from "@/lib/utils";
 
-function useIsLoggedIn() {
+export function useIsLoggedIn() {
   return useAppSelector((s) => !!s.auth.token);
 }
 
@@ -49,6 +49,20 @@ export function AnnouncementCardLink({ id, className, style, children }: Announc
     >
       {children}
     </div>
+  );
+}
+
+// Hides company identity (name, avatar, location) from logged-out visitors.
+// The API leaves those fields out for them, so callers pass placeholder text.
+export function AnnouncementPrivate({ children, className }: { children: ReactNode; className?: string }) {
+  const isLoggedIn = useIsLoggedIn();
+
+  if (isLoggedIn) return <>{children}</>;
+
+  return (
+    <span aria-hidden className={cn("blur-[4px] select-none pointer-events-none", className)}>
+      {children}
+    </span>
   );
 }
 

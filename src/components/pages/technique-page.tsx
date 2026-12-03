@@ -16,9 +16,12 @@ import {
 import type { Technique } from "@/types";
 import { SEO } from "@/components/seo";
 import techniqueImg from '@/assets/technique.webp';
+import { FavoriteButton } from "@/components/favorites/favorite-button";
+import { useAppSelector } from "@/store/hooks";
 
 export default function TechniquePageContent() {
   const { t } = useTranslation();
+  const currentUserId = useAppSelector((s) => s.auth.user?.id);
   const [page, setPage] = useState(1);
   const [searchInput, setSearchInput] = useState('');
   const [search, setSearch] = useState('');
@@ -110,7 +113,10 @@ export default function TechniquePageContent() {
                 key={technique.id}
                 className="bg-white dark:bg-zinc-900 rounded-xl shadow-sm border border-slate-100 dark:border-zinc-800 overflow-hidden flex flex-col hover:shadow-md transition-all group"
               >
-                <div className="aspect-video bg-slate-100 dark:bg-zinc-800 overflow-hidden">
+                <div className="relative aspect-video bg-slate-100 dark:bg-zinc-800 overflow-hidden">
+                  {technique.ownerId !== currentUserId && (
+                    <FavoriteButton kind="technique" id={technique.id} className="absolute top-3 end-3 z-10" />
+                  )}
                   <img
                     src={technique.imageUrls?.[0] ? getImageUrl(technique.imageUrls[0]) || "" : techniqueImg}
                     alt={technique.name}

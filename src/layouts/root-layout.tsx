@@ -4,7 +4,7 @@ import { NavLink, Outlet, Link, useNavigate, useLocation, ScrollRestoration } fr
 import { LoginRequiredProvider } from "@/components/auth/login-required-provider"
 import { rememberReturnTo } from "@/lib/return-to"
 import { useTranslation } from "react-i18next"
-import { Mail, Phone, Menu, User, LogOut, FileText, Wrench, LifeBuoy } from "lucide-react"
+import { Mail, Phone, Menu, User, LogOut, FileText, Wrench, LifeBuoy, Heart } from "lucide-react"
 import { ThemeProvider } from "@/components/theme-provider"
 import { ModeToggle } from "@/components/mode-toggle"
 import { LanguageToggle } from "@/components/language-toggle"
@@ -171,6 +171,12 @@ export default function RootLayout() {
                           <span>{t("nav_my_techniques", "My Techniques")}</span>
                         </Link>
                       </DropdownMenuItem>
+                      <DropdownMenuItem asChild>
+                        <Link to="/profile/favorites" className="cursor-pointer flex items-center">
+                          <Heart className="me-2 h-4 w-4" />
+                          <span>{t("nav_favorites", "Favorites")}</span>
+                        </Link>
+                      </DropdownMenuItem>
                       {isCompanyUser && isVerified && (
                         <DropdownMenuItem asChild>
                           <Link to="/my-announcements" className="cursor-pointer flex items-center">
@@ -240,6 +246,9 @@ export default function RootLayout() {
                           <Button variant="outline" size="sm" asChild className="w-full justify-start">
                             <Link to="/profile/techniques"><Wrench className="me-2 h-4 w-4" /> {t("nav_my_techniques", "My Techniques")}</Link>
                           </Button>
+                          <Button variant="outline" size="sm" asChild className="w-full justify-start">
+                            <Link to="/profile/favorites"><Heart className="me-2 h-4 w-4" /> {t("nav_favorites", "Favorites")}</Link>
+                          </Button>
                           {isCompanyUser && isVerified && (
                             <Button variant="outline" size="sm" asChild className="w-full justify-start">
                               <Link to="/my-announcements"><span className="me-2 h-4 w-4">📢</span> {t("nav_my_announcements", "My Announcements")}</Link>
@@ -304,6 +313,7 @@ export default function RootLayout() {
                     { to: "/calculator", label: t("nav_calculator") },
                     { to: "/about", label: t("nav_about_us") },
                     { to: "/contact", label: t("nav_contact_us", "Contact us") },
+                    { to: "/privacy-policy", label: t("footer_privacy", "Privacy Policy") },
                   ].map((link) => (
                     <li key={link.to}>
                       <Link to={link.to} className="hover:text-foreground transition-colors">
@@ -341,11 +351,6 @@ export default function RootLayout() {
                   </li>
                 </ul>
               </div>
-            </div>
-            <div className="mt-6 pt-4 border-t text-center sm:text-start text-sm text-muted-foreground">
-              <Link to="/privacy-policy" className="hover:text-foreground transition-colors">
-                {t("footer_privacy", "Privacy Policy")}
-              </Link>
             </div>
           </div>
         </footer>

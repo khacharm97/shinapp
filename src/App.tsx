@@ -13,6 +13,7 @@ const ProfileSettingsPage = lazy(() => import('@/pages/profile-settings'))
 const MyAnnouncementsPage = lazy(() => import('@/pages/my-announcements'))
 const MyOrdersPage = lazy(() => import('@/pages/my-orders'))
 const MyTechniquesPage = lazy(() => import('@/pages/my-techniques'))
+const FavoritesPage = lazy(() => import('@/pages/favorites'))
 const TechniquePage = lazy(() => import('@/pages/technique'))
 const TechniqueDetailsPage = lazy(() => import('@/pages/technique-details'))
 const NotificationsPage = lazy(() => import('@/pages/notifications'))
@@ -61,6 +62,10 @@ const router = createBrowserRouter([
           {
             path: "profile/techniques",
             element: <MyTechniquesPage />,
+          },
+          {
+            path: "profile/favorites",
+            element: <FavoritesPage />,
           },
           {
             path: "profile/notifications",

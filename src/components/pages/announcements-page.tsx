@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { AnnouncementCardLink, AnnouncementDetailsHint } from "@/components/announcements/announcement-card-link";
+import { AnnouncementCardLink, AnnouncementDetailsHint, AnnouncementPrivate, useIsLoggedIn } from "@/components/announcements/announcement-card-link";
 import { useTranslation } from "react-i18next";
 import { formatDistanceToNow } from "date-fns";
 import {
@@ -34,6 +34,7 @@ export default function AnnouncementsPageContent() {
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
   const [regionId, setRegionId] = useState("");
+  const isLoggedIn = useIsLoggedIn();
   const limit = 10;
 
   const { data, isLoading, isError } = useGetAnnouncementsQuery({ page, limit });
@@ -52,7 +53,9 @@ export default function AnnouncementsPageContent() {
 
   const { items: pageAnnouncements, totalPages } = data || { items: [], totalPages: 1 };
 
-  const isFiltering = !!search.trim() || !!regionId;
+  // Logged out there's no company location to filter on, so the region filter is hidden.
+  const activeRegionId = isLoggedIn ? regionId : "";
+  const isFiltering = !!search.trim() || !!activeRegionId;
 
   const filteredAnnouncements = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -62,10 +65,10 @@ export default function AnnouncementsPageContent() {
         a.title?.toLowerCase().includes(q) ||
         a.sphere?.toLowerCase().includes(q) ||
         a.description?.toLowerCase().includes(q);
-      const matchesRegion = !regionId || a.company?.userInfo?.regionId === regionId;
+      const matchesRegion = !activeRegionId || a.company?.userInfo?.regionId === activeRegionId;
       return matchesQuery && matchesRegion;
     });
-  }, [pageAnnouncements, search, regionId]);
+  }, [pageAnnouncements, search, activeRegionId]);
 
   if (isLoading) {
     return (
@@ -121,6 +124,7 @@ export default function AnnouncementsPageContent() {
               className="pl-10 h-11 border-slate-200 dark:border-zinc-700"
             />
           </div>
+          {isLoggedIn && (
           <div className="md:w-56">
             <Select value={regionId} onValueChange={(val) => setRegionId(val === "all" ? "" : val)}>
               <SelectTrigger className="h-11 data-[size=default]:h-11 w-full border-slate-200 dark:border-zinc-700">
@@ -136,6 +140,7 @@ export default function AnnouncementsPageContent() {
               </SelectContent>
             </Select>
           </div>
+          )}
           <Button type="submit" className="h-11 px-8 bg-brand hover:bg-brand/90 text-white font-bold">
             {t("search_button", "Search")}
           </Button>
@@ -162,10 +167,15 @@ export default function AnnouncementsPageContent() {
         ) : (
           <div className="flex flex-col gap-4">
             {filteredAnnouncements.map((announcement: any, i: number) => {
-              const companyName = announcement.company?.name || t("unknown_company", "Unknown Company");
+              // Logged out, the API leaves out company identity; show blurred placeholders.
+              const companyName = isLoggedIn
+                ? announcement.company?.name || t("unknown_company", "Unknown Company")
+                : t("announcement_hidden_company", "Company name");
               const isUrgent = announcement.urgent;
               const isVerified = !!announcement.company?.verifiedAt;
-              const location = getLocalizedLocation(announcement.company?.userInfo?.regionId, announcement.company?.userInfo?.cityId);
+              const location = isLoggedIn
+                ? getLocalizedLocation(announcement.company?.userInfo?.regionId, announcement.company?.userInfo?.cityId)
+                : t("announcement_hidden_location", "City, Region");
               const posted = formatDistanceToNow(new Date(announcement.createdAt), { addSuffix: true, locale: getDateLocale(i18n.language) });
 
               return (
@@ -208,7 +218,7 @@ export default function AnnouncementsPageContent() {
                       {location && (
                         <span className="flex items-center gap-1">
                           <MapPin className="w-3.5 h-3.5" />
-                          {location}
+                          <AnnouncementPrivate>{location}</AnnouncementPrivate>
                         </span>
                       )}
                       {location && <span>&middot;</span>}
@@ -216,14 +226,18 @@ export default function AnnouncementsPageContent() {
                     </div>
 
                     <div className="flex items-center gap-2 pt-1">
-                      <div className="w-7 h-7 rounded-full bg-brand/10 text-brand font-bold text-xs flex items-center justify-center overflow-hidden shrink-0">
-                        {announcement.company?.avatarUrl ? (
-                          <img src={getImageUrl(announcement.company.avatarUrl)} alt={companyName} className="w-full h-full object-cover" />
-                        ) : (
-                          companyName.charAt(0).toUpperCase()
-                        )}
-                      </div>
-                      <span className="text-sm text-slate-600 dark:text-gray-300 truncate">{companyName}</span>
+                      <AnnouncementPrivate className="shrink-0">
+                        <div className="w-7 h-7 rounded-full bg-brand/10 text-brand font-bold text-xs flex items-center justify-center overflow-hidden shrink-0">
+                          {announcement.company?.avatarUrl ? (
+                            <img src={getImageUrl(announcement.company.avatarUrl)} alt={companyName} className="w-full h-full object-cover" />
+                          ) : (
+                            companyName.charAt(0).toUpperCase()
+                          )}
+                        </div>
+                      </AnnouncementPrivate>
+                      <AnnouncementPrivate className="min-w-0 truncate">
+                        <span className="text-sm text-slate-600 dark:text-gray-300 truncate">{companyName}</span>
+                      </AnnouncementPrivate>
                     </div>
                   </div>
 

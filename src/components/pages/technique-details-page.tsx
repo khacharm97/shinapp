@@ -15,6 +15,7 @@ import { SEO } from '@/components/seo';
 import { CreateTechniqueOrderModal } from "@/components/orders/CreateTechniqueOrderModal";
 import techniqueImg from '@/assets/technique.webp';
 import { ImageViewer } from "@/components/image-viewer";
+import { FavoriteButton } from "@/components/favorites/favorite-button";
 
 export default function TechniqueDetailsPageContent() {
   const { id } = useParams<{ id: string }>();
@@ -189,6 +190,7 @@ export default function TechniqueDetailsPageContent() {
                       {t("send_message", "Message")}
                     </Button>
                   )}
+                  <FavoriteButton kind="technique" id={technique.id} variant="button" />
                 </div>
               )}
             </div>

@@ -160,3 +160,20 @@ export interface Master {
   isOnline?: boolean;
   [key: string]: unknown;
 }
+
+/** Ids of what the current user saved, used to fill in the heart buttons. */
+export interface FavoriteIds {
+  masterIds: string[];
+  techniqueIds: string[];
+}
+
+/** A saved master as the favorites endpoint returns it. */
+export interface FavoriteMaster {
+  id: string;
+  name?: string | null;
+  avatarUrl?: string | null;
+  verifiedAt?: string | null;
+  userInfo?: { skills?: string[]; regionId?: string | null; cityId?: string | null } | null;
+  rating: number;
+  reviewsCount: number;
+}

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
-import { AnnouncementCardLink, AnnouncementDetailsHint } from '@/components/announcements/announcement-card-link'
+import { AnnouncementCardLink, AnnouncementDetailsHint, AnnouncementPrivate, useIsLoggedIn } from '@/components/announcements/announcement-card-link'
 import { formatDistanceToNow } from 'date-fns'
 import { ArrowRight, BadgeCheck, ChevronDown, ChevronUp, Image as ImageIcon, Loader2, MapPin } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -111,6 +111,8 @@ export function TopAnnouncementsSection() {
     return () => clearInterval(id)
   }, [canScroll])
 
+  const isLoggedIn = useIsLoggedIn()
+
   const getLocalizedLocation = (rId?: string | null, cId?: string | null) => {
     if (!rId) return ''
     const region = armeniaRegions.find((r) => r.id === rId)
@@ -161,12 +163,14 @@ export function TopAnnouncementsSection() {
         >
           <div className="flex flex-col gap-[var(--gap)]">
             {announcements.map((announcement, i) => {
-              const companyName = announcement.company?.name || t('unknown_company', 'Unknown Company')
+              // Logged out, the API leaves out company identity; show blurred placeholders.
+              const companyName = isLoggedIn
+                ? announcement.company?.name || t('unknown_company', 'Unknown Company')
+                : t('announcement_hidden_company', 'Company name')
               const isVerified = !!announcement.company?.verifiedAt
-              const location = getLocalizedLocation(
-                announcement.company?.userInfo?.regionId,
-                announcement.company?.userInfo?.cityId,
-              )
+              const location = isLoggedIn
+                ? getLocalizedLocation(announcement.company?.userInfo?.regionId, announcement.company?.userInfo?.cityId)
+                : t('announcement_hidden_location', 'City, Region')
               const posted = announcement.createdAt
                 ? formatDistanceToNow(new Date(announcement.createdAt), { addSuffix: true, locale: getDateLocale(i18n.language) })
                 : ''
@@ -216,7 +220,9 @@ export function TopAnnouncementsSection() {
                       {location && (
                         <span className="flex items-center gap-1 min-w-0">
                           <MapPin className="w-3.5 h-3.5 shrink-0" />
-                          <span className="truncate">{location}</span>
+                          <AnnouncementPrivate className="truncate">
+                            <span className="truncate">{location}</span>
+                          </AnnouncementPrivate>
                         </span>
                       )}
                       {/* On phones there's room for one: show location, or the date if there's no location */}
@@ -229,18 +235,22 @@ export function TopAnnouncementsSection() {
                     </div>
 
                     <div className="flex items-center gap-2 pt-1 min-w-0">
-                      <div className="w-7 h-7 rounded-full bg-brand/10 text-brand font-bold text-xs flex items-center justify-center overflow-hidden shrink-0">
-                        {announcement.company?.avatarUrl ? (
-                          <img
-                            src={getImageUrl(announcement.company.avatarUrl)}
-                            alt={companyName}
-                            className="w-full h-full object-cover"
-                          />
-                        ) : (
-                          companyName.charAt(0).toUpperCase()
-                        )}
-                      </div>
-                      <span className="text-sm text-slate-600 dark:text-gray-300 truncate">{companyName}</span>
+                      <AnnouncementPrivate className="shrink-0">
+                        <div className="w-7 h-7 rounded-full bg-brand/10 text-brand font-bold text-xs flex items-center justify-center overflow-hidden shrink-0">
+                          {announcement.company?.avatarUrl ? (
+                            <img
+                              src={getImageUrl(announcement.company.avatarUrl)}
+                              alt={companyName}
+                              className="w-full h-full object-cover"
+                            />
+                          ) : (
+                            companyName.charAt(0).toUpperCase()
+                          )}
+                        </div>
+                      </AnnouncementPrivate>
+                      <AnnouncementPrivate className="min-w-0 truncate">
+                        <span className="text-sm text-slate-600 dark:text-gray-300 truncate">{companyName}</span>
+                      </AnnouncementPrivate>
                     </div>
                   </div>
 

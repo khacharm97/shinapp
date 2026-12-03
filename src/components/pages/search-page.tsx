@@ -24,6 +24,7 @@ import type { LocalizedString, Master, Skill } from "@/types";
 import { getLocalizedName, isTopRated } from "@/utils";
 import { cn } from "@/lib/utils";
 import { useCardLink } from "@/lib/use-card-link";
+import { FavoriteButton } from "@/components/favorites/favorite-button";
 
 export default function SearchPageContent() {
   const { t, i18n } = useTranslation();
@@ -425,6 +426,9 @@ export default function SearchPageContent() {
                         <div className="absolute top-0 end-0 bg-brand text-white text-xs font-bold px-3 py-1 rounded-bl-lg z-10 shadow-sm">
                           {t("profile_this_is_you", "Your Profile")}
                         </div>
+                      )}
+                      {!isCurrentUser && (
+                        <FavoriteButton kind="master" id={master.id} className="absolute top-3 end-3 z-10" />
                       )}
 
                       {/* Brigade Badge */}
