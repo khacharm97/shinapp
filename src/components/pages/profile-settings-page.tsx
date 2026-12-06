@@ -1,9 +1,9 @@
 import { getImageUrl } from '@/utils';
-import { useForm, type Resolver, useWatch } from "react-hook-form";
+import { useForm, type Resolver, useWatch, useFieldArray } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { useTranslation } from "react-i18next";
-import { Plus, Camera, Loader2 } from "lucide-react";
+import { Plus, Camera, Loader2, X } from "lucide-react";
 import { useEffect, useState, useRef } from "react";
 import { SEO } from '@/components/seo';
 import {
@@ -47,6 +47,10 @@ const profileSchema = z.object({
   email: z.string().email("Invalid email address."),
   regionId: z.string().min(1, "Region is required."),
   cityId: z.string().optional(),
+  additionalLocations: z
+    .array(z.object({ regionId: z.string(), cityId: z.string().optional() }))
+    .optional()
+    .default([]),
   skills: z.array(z.string()).optional().default([]),
   largeScale: z.boolean(),
   urgentOrders: z.boolean(),
@@ -110,6 +114,7 @@ export default function ProfileSettingsPageContent() {
       email: "",
       regionId: "",
       cityId: "",
+      additionalLocations: [],
       skills: [],
       largeScale: false,
       urgentOrders: false,
@@ -140,6 +145,12 @@ export default function ProfileSettingsPageContent() {
           email: profileData.email || "",
           regionId: profileData.userInfo?.regionId || "",
           cityId: profileData.userInfo?.cityId || "",
+          additionalLocations: Array.isArray(profileData.userInfo?.additionalLocations)
+            ? profileData.userInfo.additionalLocations.map((l: { regionId?: string; cityId?: string }) => ({
+                regionId: l.regionId || "",
+                cityId: l.cityId || "",
+              }))
+            : [],
           skills: profileData.userInfo?.skills?.length ? profileData.userInfo.skills : [],
           largeScale: profileData.userInfo?.largeScale || false,
           urgentOrders: profileData.userInfo?.urgentOrders || false,
@@ -172,6 +183,16 @@ export default function ProfileSettingsPageContent() {
     name: "pricingFormat",
   });
 
+  const {
+    fields: extraLocationFields,
+    append: appendExtraLocation,
+    remove: removeExtraLocation,
+  } = useFieldArray({ control: form.control, name: "additionalLocations" });
+  const watchExtraLocations = useWatch({
+    control: form.control,
+    name: "additionalLocations",
+  });
+
   const currentRegion = armeniaRegions.find((r) => r.id === watchRegion);
   const citiesOptions = currentRegion?.cities || [];
 
@@ -198,6 +219,12 @@ export default function ProfileSettingsPageContent() {
         email: data.email,
         regionId: data.regionId,
         cityId: data.cityId,
+        // Masters only; rows left without a region are dropped.
+        ...(isMasterUser && !isCompanyUser && {
+          additionalLocations: (data.additionalLocations || [])
+            .filter((l) => l.regionId)
+            .map((l) => (l.cityId ? { regionId: l.regionId, cityId: l.cityId } : { regionId: l.regionId })),
+        }),
         skills: data.skills,
         largeScale: data.largeScale,
         urgentOrders: data.urgentOrders,
@@ -394,6 +421,98 @@ export default function ProfileSettingsPageContent() {
                   />
                 )}
               </div>
+
+              {/* Extra places a master also works in. They count in search too. */}
+              {isMasterUser && !isCompanyUser && (
+                <div className="space-y-3">
+                  <div>
+                    <p className="text-sm font-medium">{t("profile_additional_locations", "Other places you work")}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {t("profile_additional_locations_hint", "Clients searching in these places will find you too.")}
+                    </p>
+                  </div>
+                  {extraLocationFields.map((item, index) => {
+                    const rowRegion = armeniaRegions.find((r) => r.id === watchExtraLocations?.[index]?.regionId);
+                    const rowCities = rowRegion?.cities || [];
+                    return (
+                      <div key={item.id} className="flex items-start gap-2">
+                        <div className="grid flex-1 grid-cols-1 md:grid-cols-2 gap-2">
+                          <FormField
+                            control={form.control}
+                            name={`additionalLocations.${index}.regionId`}
+                            render={({ field }) => (
+                              <FormItem>
+                                <Select
+                                  onValueChange={(val) => {
+                                    field.onChange(val);
+                                    form.setValue(`additionalLocations.${index}.cityId`, "");
+                                  }}
+                                  value={field.value}
+                                >
+                                  <FormControl className="w-full">
+                                    <SelectTrigger>
+                                      <SelectValue placeholder={t("profile_region_placeholder")} />
+                                    </SelectTrigger>
+                                  </FormControl>
+                                  <SelectContent>
+                                    {armeniaRegions.map((region) => (
+                                      <SelectItem key={region.id} value={region.id}>
+                                        {getLocalizedName(region, i18n.language)}
+                                      </SelectItem>
+                                    ))}
+                                  </SelectContent>
+                                </Select>
+                              </FormItem>
+                            )}
+                          />
+                          {rowCities.length > 0 && (
+                            <FormField
+                              control={form.control}
+                              name={`additionalLocations.${index}.cityId`}
+                              render={({ field }) => (
+                                <FormItem>
+                                  <Select onValueChange={field.onChange} value={field.value}>
+                                    <FormControl className="w-full">
+                                      <SelectTrigger>
+                                        <SelectValue placeholder={t("profile_city_placeholder")} />
+                                      </SelectTrigger>
+                                    </FormControl>
+                                    <SelectContent>
+                                      {rowCities.map((city) => (
+                                        <SelectItem key={city.id} value={city.id}>
+                                          {getLocalizedName(city, i18n.language)}
+                                        </SelectItem>
+                                      ))}
+                                    </SelectContent>
+                                  </Select>
+                                </FormItem>
+                              )}
+                            />
+                          )}
+                        </div>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          onClick={() => removeExtraLocation(index)}
+                          aria-label={t("profile_remove_location", "Remove location")}
+                        >
+                          <X className="w-4 h-4" />
+                        </Button>
+                      </div>
+                    );
+                  })}
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => appendExtraLocation({ regionId: "", cityId: "" })}
+                  >
+                    <Plus className="w-4 h-4 me-1" />
+                    {t("profile_add_location", "Add another location")}
+                  </Button>
+                </div>
+              )}
 
               {/* Skills, work preferences and pricing only apply to masters */}
               {isMasterUser && !isCompanyUser && (

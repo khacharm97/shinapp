@@ -154,7 +154,14 @@ export default function ProfilePageContent() {
                     {profile.userInfo?.regionId && (
                       <div className="flex items-center justify-center md:justify-start text-slate-500 dark:text-gray-400">
                         <MapPin className="w-4 h-4 me-1" />
-                        {getLocalizedLocation(profile.userInfo?.regionId, profile.userInfo?.cityId)}
+                        {[
+                          getLocalizedLocation(profile.userInfo?.regionId, profile.userInfo?.cityId),
+                          ...(Array.isArray(profile.userInfo?.additionalLocations) ? profile.userInfo.additionalLocations : []).map(
+                            (l: { regionId?: string; cityId?: string }) => getLocalizedLocation(l.regionId, l.cityId),
+                          ),
+                        ]
+                          .filter(Boolean)
+                          .join(" · ")}
                       </div>
                     )}
                     {isCompanyUser && !isMasterUser && (

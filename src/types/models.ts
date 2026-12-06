@@ -132,6 +132,8 @@ export interface Master {
     skills?: string[];
     regionId?: string;
     cityId?: string;
+    /** Other places the master works in, besides regionId/cityId. */
+    additionalLocations?: { regionId: string; cityId?: string }[];
     priceValue?: string;
     pricingFormat?: string;
     about?: string;
@@ -173,7 +175,12 @@ export interface FavoriteMaster {
   name?: string | null;
   avatarUrl?: string | null;
   verifiedAt?: string | null;
-  userInfo?: { skills?: string[]; regionId?: string | null; cityId?: string | null } | null;
+  userInfo?: {
+    skills?: string[];
+    regionId?: string | null;
+    cityId?: string | null;
+    additionalLocations?: { regionId: string; cityId?: string }[];
+  } | null;
   rating: number;
   reviewsCount: number;
 }

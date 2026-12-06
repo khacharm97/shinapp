@@ -119,6 +119,10 @@ export default function UserDetailsPageContent() {
 
   const info = user.userInfo || {};
   const location = getLocalizedLocation(info.regionId, info.cityId);
+  const otherLocations = (Array.isArray(info.additionalLocations) ? info.additionalLocations : [])
+    .map((l: { regionId?: string; cityId?: string }) => getLocalizedLocation(l.regionId, l.cityId))
+    .filter(Boolean);
+  const allLocations = [location, ...otherLocations].filter(Boolean).join(" · ");
   const memberSince = user.createdAt ? new Date(user.createdAt).getFullYear() : null;
   const isOwnPage = !!profile && profile.id === user.id;
   const techniques: Technique[] = user.techniques || [];
@@ -221,10 +225,10 @@ export default function UserDetailsPageContent() {
                         {t("company", "Company")}
                       </div>
                     )}
-                    {location && (
+                    {allLocations && (
                       <div className="flex items-center text-slate-500 dark:text-gray-400">
-                        <MapPin className="w-4 h-4 me-1" />
-                        {location}
+                        <MapPin className="w-4 h-4 me-1 shrink-0" />
+                        {allLocations}
                       </div>
                     )}
                     {memberSince && (
