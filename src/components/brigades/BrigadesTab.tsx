@@ -173,7 +173,8 @@ export function BrigadesTab({ profileData, className = "mt-8" }: { profileData: 
 
   return (
     <div className={`w-full bg-white dark:bg-card p-6 sm:p-8 rounded-2xl shadow-sm border border-slate-200 dark:border-border ${className}`}>
-      <div className="flex justify-between items-center mb-6">
+      {/* On phones the button goes under the title: its text is too long to share a row. */}
+      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 mb-6">
         <h2 className="text-xl font-bold text-slate-900 dark:text-foreground">
           {t("profile_brigades", "My Brigades")}
         </h2>
@@ -182,8 +183,8 @@ export function BrigadesTab({ profileData, className = "mt-8" }: { profileData: 
           setIsOpen(open);
           if (!open) resetForm();
         }}>
-          <Button variant="outline" onClick={handleOpenCreate}>
-            <Plus className="w-4 h-4 me-2" />
+          <Button variant="outline" className="w-full sm:w-auto h-auto min-h-9 whitespace-normal" onClick={handleOpenCreate}>
+            <Plus className="w-4 h-4 me-2 shrink-0" />
             {t("profile_add_brigade", "Create Brigade")}
           </Button>
 

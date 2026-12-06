@@ -20,8 +20,8 @@ import {
 } from "@/components/ui/select";
 
 import { useAppSelector } from "@/store/hooks";
-import type { LocalizedString, Master, Skill } from "@/types";
-import { getLocalizedName, isTopRated } from "@/utils";
+import type { Master, Skill } from "@/types";
+import { formatAllLocations, getLocalizedName, isTopRated } from "@/utils";
 import { cn } from "@/lib/utils";
 import { useCardLink } from "@/lib/use-card-link";
 import { FavoriteButton } from "@/components/favorites/favorite-button";
@@ -125,23 +125,6 @@ export default function SearchPageContent() {
     .sort((a, b) => a.label.localeCompare(b.label));
 
   const ratingSteps = [1, 2, 3, 4, 4.5, 5];
-
-  const getLocalizedLocation = (rId?: string | null, cId?: string | null) => {
-    if (!rId) return "";
-    const region = armeniaRegions.find((r) => r.id === rId);
-    if (!region) return "";
-
-    const getLocName = (item: LocalizedString) => getLocalizedName(item, i18n.language);
-
-    let loc = getLocName(region);
-    if (cId) {
-      const city = region.cities.find((c) => c.id === cId);
-      if (city) {
-        loc = `${getLocName(city)}, ${loc}`;
-      }
-    }
-    return loc;
-  };
 
   const getLocalizedSkillName = (skillKey: string) => {
     if (!skillsData) return skillKey;
@@ -477,9 +460,9 @@ export default function SearchPageContent() {
                         </Link>
                         <p className="text-gray-700 dark:text-gray-300 font-medium mb-3">
                           {getLocalizedSkills(master.userInfo?.skills) || t("search_no_skills", "No specific skills listed")}
-                          {master.userInfo?.regionId && (
+                          {formatAllLocations(master.userInfo, i18n.language) && (
                             <span className="text-gray-500 dark:text-gray-400 ms-2 font-normal">
-                              {getLocalizedLocation(master.userInfo?.regionId, master.userInfo?.cityId)}
+                              {formatAllLocations(master.userInfo, i18n.language)}
                             </span>
                           )}
                         </p>

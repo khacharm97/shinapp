@@ -54,13 +54,14 @@ export function PortfoliosTab({ profileData }: PortfoliosTabProps) {
 
   return (
     <div className="bg-white dark:bg-card p-6 sm:p-8 rounded-2xl shadow-sm border border-slate-200 dark:border-border mt-8">
-      <div className="flex justify-between items-center mb-6">
+      {/* On phones the button goes under the title: its text is too long to share a row. */}
+      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 mb-6">
         <h2 className="text-xl font-bold text-slate-900 dark:text-foreground">{t("profile_portfolios", "Portfolios")}</h2>
         <Dialog open={portfolioOpen} onOpenChange={setPortfolioOpen}>
           <DialogTrigger asChild>
-            <Button variant="outline"><Plus className="w-4 h-4 me-2" /> {t("profile_add_portfolio", "Add Portfolio")}</Button>
+            <Button variant="outline" className="w-full sm:w-auto h-auto min-h-9 whitespace-normal"><Plus className="w-4 h-4 me-2 shrink-0" /> {t("profile_add_portfolio", "Add Portfolio")}</Button>
           </DialogTrigger>
-          <DialogContent>
+          <DialogContent className="max-h-[90vh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle>{t("profile_add_new_portfolio", "Add New Portfolio")}</DialogTitle>
               <DialogDescription>{t("profile_portfolio_desc", "Showcase your best work (Max 3 images).")}</DialogDescription>
@@ -112,7 +113,7 @@ export function PortfoliosTab({ profileData }: PortfoliosTabProps) {
                 <button 
                   disabled={isDeletingPortfolio}
                   onClick={() => deletePortfolio(port.id)}
-                  className="absolute top-2 end-2 p-2 bg-red-500 text-white rounded-full opacity-0 group-hover:opacity-100 transition-opacity disabled:opacity-50"
+                  className="absolute top-2 end-2 p-2 bg-red-500 text-white rounded-full sm:opacity-0 sm:group-hover:opacity-100 transition-opacity disabled:opacity-50"
                 >
                   <Trash2 className="w-4 h-4" />
                 </button>

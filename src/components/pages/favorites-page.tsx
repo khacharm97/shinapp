@@ -4,8 +4,7 @@ import { useTranslation } from "react-i18next";
 import { BadgeCheck, Heart, Loader2, MapPin, Star, Wrench } from "lucide-react";
 import { useGetFavoritesQuery, useGetSkillsQuery } from "@/store/api/authApi";
 import { FavoriteButton } from "@/components/favorites/favorite-button";
-import { armeniaRegions } from "@/lib/armenia-regions";
-import { getImageUrl, getLocalizedName } from "@/utils";
+import { formatAllLocations, getImageUrl, getLocalizedName } from "@/utils";
 import { cn } from "@/lib/utils";
 import { SEO } from "@/components/seo";
 import type { FavoriteMaster, Skill, Technique } from "@/types";
@@ -24,14 +23,6 @@ export default function FavoritesPageContent() {
   const masters = data?.masters ?? [];
   const techniques = data?.techniques ?? [];
 
-  const getLocation = (regionId?: string | null, cityId?: string | null) => {
-    const region = armeniaRegions.find((r) => r.id === regionId);
-    if (!region) return "";
-    const city = cityId ? region.cities.find((c) => c.id === cityId) : undefined;
-    const regionName = getLocalizedName(region, i18n.language);
-    return city ? `${getLocalizedName(city, i18n.language)}, ${regionName}` : regionName;
-  };
-
   const getSkillName = (key: string) => {
     const skill = (skillsData as Skill[] | undefined)?.find((s) => s.key === key);
     return skill ? getLocalizedName(skill, i18n.language) : key;
@@ -46,7 +37,7 @@ export default function FavoritesPageContent() {
   ];
 
   const renderMaster = (master: FavoriteMaster) => {
-    const location = getLocation(master.userInfo?.regionId, master.userInfo?.cityId);
+    const location = formatAllLocations(master.userInfo, i18n.language);
     const skills = master.userInfo?.skills ?? [];
     return (
       <Link

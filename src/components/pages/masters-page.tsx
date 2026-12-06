@@ -4,7 +4,6 @@ import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Loader2, MapPin, Star, CheckCircle2, Clock, Phone, Mail, ChevronLeft, ChevronRight, MoreHorizontal } from "lucide-react";
 import { useGetMastersQuery } from "@/store/api/authApi";
-import { armeniaRegions } from "@/lib/armenia-regions";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -13,8 +12,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useAppSelector } from "@/store/hooks";
-import type { LocalizedString, Master } from "@/types";
-import { getLocalizedName, isTopRated } from "@/utils";
+import type { Master } from "@/types";
+import { formatAllLocations, isTopRated } from "@/utils";
 import { SEO } from "@/components/seo";
 import { useCardLink } from "@/lib/use-card-link";
 import { FavoriteButton } from "@/components/favorites/favorite-button";
@@ -41,23 +40,6 @@ export default function MastersPageContent() {
   };
 
   const { data, isLoading, isError } = useGetMastersQuery({ page, limit });
-
-  const getLocalizedLocation = (regionId?: string | null, cityId?: string | null) => {
-    if (!regionId) return "";
-    const region = armeniaRegions.find((r) => r.id === regionId);
-    if (!region) return "";
-
-    const getLocName = (item: LocalizedString) => getLocalizedName(item, i18n.language);
-
-    let loc = getLocName(region);
-    if (cityId) {
-      const city = region.cities.find((c) => c.id === cityId);
-      if (city) {
-        loc = `${getLocName(city)}, ${loc}`;
-      }
-    }
-    return loc;
-  };
 
   const getLocalizedSkills = (skills?: string[] | null) => {
     if (!skills || skills.length === 0) return "";
@@ -165,10 +147,10 @@ export default function MastersPageContent() {
                     </p>
 
                     <div className="flex flex-wrap items-center gap-4 text-sm mb-4">
-                      {master.userInfo?.regionId && (
+                      {formatAllLocations(master.userInfo, i18n.language) && (
                         <div className="flex items-center text-slate-500">
-                          <MapPin className="w-4 h-4 me-1" />
-                          {getLocalizedLocation(master.userInfo?.regionId, master.userInfo?.cityId)}
+                          <MapPin className="w-4 h-4 me-1 shrink-0" />
+                          {formatAllLocations(master.userInfo, i18n.language)}
                         </div>
                       )}
                       

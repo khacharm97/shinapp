@@ -65,16 +65,17 @@ export function BusyDaysTab({ className = "mt-8" }: { className?: string }) {
 
   return (
     <div className={`w-full bg-white dark:bg-card p-6 sm:p-8 rounded-2xl shadow-sm border border-slate-200 dark:border-border ${className}`}>
-      <div className="flex justify-between items-center mb-2">
+      {/* On phones the button goes under the title: its text is too long to share a row. */}
+      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 mb-2">
         <h2 className="text-xl font-bold text-slate-900 dark:text-foreground">
           {t("busy_days_title", "Busy Days")}
         </h2>
         <Dialog open={isOpen} onOpenChange={(open) => { setIsOpen(open); if (!open) resetForm(); }}>
-          <Button variant="outline" onClick={() => setIsOpen(true)}>
-            <Plus className="w-4 h-4 me-2" />
+          <Button variant="outline" className="w-full sm:w-auto h-auto min-h-9 whitespace-normal" onClick={() => setIsOpen(true)}>
+            <Plus className="w-4 h-4 me-2 shrink-0" />
             {t("busy_days_add_btn", "Add Busy Period")}
           </Button>
-          <DialogContent className="sm:max-w-md">
+          <DialogContent className="sm:max-w-md max-h-[90vh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle>{t("busy_days_add_title", "Add Busy Period")}</DialogTitle>
               <DialogDescription>
@@ -82,7 +83,7 @@ export function BusyDaysTab({ className = "mt-8" }: { className?: string }) {
               </DialogDescription>
             </DialogHeader>
             <form onSubmit={handleAdd} className="space-y-4 py-2">
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label htmlFor="busy-start">{t("start_date", "Start Date")} <span className="text-red-500">*</span></Label>
                   <Input id="busy-start" type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} required />
