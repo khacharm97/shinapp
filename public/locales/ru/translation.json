@@ -774,5 +774,6 @@
   "brigade_members_count": "Команда: {{count}}",
   "brigade_jobs_done": "Выполнено работ: {{count}}",
   "brigade_available_today": "Свободны сегодня: {{available}} из {{total}}",
-  "brigade_busy_today": "Заняты сегодня"
+  "brigade_busy_today": "Заняты сегодня",
+  "auth_error_google_failed": "Не удалось войти через Google. Попробуйте ещё раз."
 }

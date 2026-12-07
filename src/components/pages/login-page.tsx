@@ -17,15 +17,19 @@ export default function LoginPageContent() {
   const navigate = useNavigate()
   const dispatch = useAppDispatch()
   const [searchParams] = useSearchParams()
-  const initialError = searchParams.get('error') === 'auth_error_user_blocked'
+  // Errors passed in the URL: a blocked account (from any API call) or a failed
+  // Google sign-in (the backend's Google callback redirects here).
+  const urlError = searchParams.get('error')
+  const initialError =
+    urlError === 'auth_error_user_blocked' || urlError === 'auth_error_google_failed' ? urlError : null
 
   const [showPassword, setShowPassword] = useState(false)
-  const [hasError, setHasError] = useState(initialError)
+  const [hasError, setHasError] = useState(!!initialError)
 
   // Form state
   const [identifier, setIdentifier] = useState('')
   const [password, setPassword] = useState('')
-  const [customError, setCustomError] = useState<string | null>(initialError ? 'auth_error_user_blocked' : null)
+  const [customError, setCustomError] = useState<string | null>(initialError)
 
   const [login, { isLoading, error }] = useLoginMutation()
 

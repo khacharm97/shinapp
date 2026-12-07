@@ -774,5 +774,6 @@
   "brigade_members_count": "Team of {{count}}",
   "brigade_jobs_done": "Jobs done: {{count}}",
   "brigade_available_today": "{{available}} of {{total}} free today",
-  "brigade_busy_today": "Busy today"
+  "brigade_busy_today": "Busy today",
+  "auth_error_google_failed": "Google sign-in failed. Please try again."
 }

@@ -774,5 +774,6 @@
   "brigade_members_count": "Թիմ՝ {{count}} հոգի",
   "brigade_jobs_done": "Կատարված աշխատանքներ՝ {{count}}",
   "brigade_available_today": "Այսօր ազատ են՝ {{available}}/{{total}}",
-  "brigade_busy_today": "Այսօր զբաղված են"
+  "brigade_busy_today": "Այսօր զբաղված են",
+  "auth_error_google_failed": "Google-ով մուտքը չհաջողվեց։ Խնդրում ենք փորձել կրկին։"
 }

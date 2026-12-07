@@ -756,5 +756,6 @@
   "brigade_members_count": "تیم {{count}} نفره",
   "brigade_jobs_done": "کارهای انجام‌شده: {{count}}",
   "brigade_available_today": "{{available}} از {{total}} نفر امروز آزادند",
-  "brigade_busy_today": "امروز مشغول‌اند"
+  "brigade_busy_today": "امروز مشغول‌اند",
+  "auth_error_google_failed": "ورود با گوگل ناموفق بود. لطفاً دوباره تلاش کنید."
 }
