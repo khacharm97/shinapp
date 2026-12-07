@@ -79,6 +79,12 @@ export default function RootLayout() {
 
   const [showNavbar, setShowNavbar] = useState(true)
   const [supportOpen, setSupportOpen] = useState(false)
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+
+  // Close the mobile menu whenever navigation happens (menu links, messages, notifications, etc.)
+  useEffect(() => {
+    setMobileMenuOpen(false)
+  }, [location.key])
 
   useEffect(() => {
     let lastScrollY = window.scrollY
@@ -207,7 +213,7 @@ export default function RootLayout() {
                 )}
               </div>
               <div className="md:hidden">
-                <Sheet>
+                <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
                   <SheetTrigger asChild>
                     <Button variant="ghost" size="icon" aria-label="Menu">
                       <Menu className="h-5 w-5" />
@@ -254,10 +260,10 @@ export default function RootLayout() {
                               <Link to="/my-announcements"><span className="me-2 h-4 w-4">📢</span> {t("nav_my_announcements", "My Announcements")}</Link>
                             </Button>
                           )}
-                          <Button variant="outline" size="sm" onClick={() => setSupportOpen(true)} className="w-full justify-start">
+                          <Button variant="outline" size="sm" onClick={() => { setMobileMenuOpen(false); setSupportOpen(true) }} className="w-full justify-start">
                             <LifeBuoy className="me-2 h-4 w-4" /> {t("contact_support", "Contact Support")}
                           </Button>
-                          <Button variant="destructive" size="sm" onClick={handleLogout} className="w-full justify-start">
+                          <Button variant="destructive" size="sm" onClick={() => { setMobileMenuOpen(false); handleLogout() }} className="w-full justify-start">
                             <LogOut className="me-2 h-4 w-4" /> {t("nav_logout", "Log out")}
                           </Button>
                         </>
