@@ -3,8 +3,9 @@ import { SEO } from '@/components/seo'
 import { useState, useEffect } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Loader2, Star, Award, CheckCircle2, Clock, ChevronLeft, ChevronRight, MoreHorizontal, Search, X } from "lucide-react";
-import { useGlobalSearchQuery, useGetSkillsQuery } from "@/store/api/authApi";
+import { Loader2, Star, Award, CheckCircle2, Clock, ChevronLeft, ChevronRight, MoreHorizontal, Search, User, Users, X } from "lucide-react";
+import { useGlobalSearchQuery, useGetSkillsQuery, useSearchBrigadesQuery } from "@/store/api/authApi";
+import { BrigadeSearchCard } from "@/components/brigades/BrigadeSearchCard";
 import { armeniaRegions } from "@/lib/armenia-regions";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -40,7 +41,20 @@ export default function SearchPageContent() {
   const [availableNow, setAvailableNow] = useState(false);
   const [regionId, setRegionId] = useState<string>("");
   const [cityId, setCityId] = useState<string>("");
-  const [sortBy, setSortBy] = useState<"relevance" | "rating">("relevance");
+  // What the results list shows; kept in the URL (?type=brigades) so it survives back/refresh.
+  const mode: "masters" | "brigades" = searchParams.get("type") === "brigades" ? "brigades" : "masters";
+  const [sortBy, setSortBy] = useState<"relevance" | "rating" | "members" | "jobs">("relevance");
+
+  const switchMode = (next: "masters" | "brigades") => {
+    if (next === mode) return;
+    const newParams = new URLSearchParams(searchParams);
+    if (next === "brigades") newParams.set("type", "brigades");
+    else newParams.delete("type");
+    setSearchParams(newParams, { replace: true });
+    // Team size and jobs done only exist for brigades.
+    if (next === "masters" && (sortBy === "members" || sortBy === "jobs")) setSortBy("relevance");
+    setPage(1);
+  };
   const [skills, setSkills] = useState<string[]>([]);
   const [minRating, setMinRating] = useState<number | undefined>();
   const [maxRating, setMaxRating] = useState<number | undefined>();
@@ -101,7 +115,7 @@ export default function SearchPageContent() {
     return () => clearTimeout(timer);
   }, [searchInput, searchParams, setSearchParams]);
 
-  const { data, isLoading, isError } = useGlobalSearchQuery({
+  const sharedArgs = {
     page,
     limit,
     search: debouncedSearch,
@@ -109,14 +123,23 @@ export default function SearchPageContent() {
     cityId: cityId || undefined,
     topRated: topRated || undefined,
     availableNow: availableNow || undefined,
-    sortBy,
     skills: skills.length ? skills : undefined,
     minRating,
     maxRating,
-    priceUnit,
-    minPrice,
-    maxPrice,
-  });
+  };
+
+  const mastersQuery = useGlobalSearchQuery(
+    {
+      ...sharedArgs,
+      sortBy: sortBy === "rating" ? "rating" : "relevance",
+      priceUnit,
+      minPrice,
+      maxPrice,
+    },
+    { skip: mode !== "masters" },
+  );
+  const brigadesQuery = useSearchBrigadesQuery({ ...sharedArgs, sortBy }, { skip: mode !== "brigades" });
+  const { isLoading, isError } = mode === "brigades" ? brigadesQuery : mastersQuery;
 
   const { data: skillsData } = useGetSkillsQuery(undefined);
 
@@ -138,7 +161,11 @@ export default function SearchPageContent() {
     return skills.map(getLocalizedSkillName).join(" | ");
   };
 
-  const { items: masters, totalPages } = data?.masters || { items: [], totalPages: 1 };
+  const masters: Master[] = mode === "masters" ? mastersQuery.data?.masters?.items ?? [] : [];
+  const brigades = mode === "brigades" ? brigadesQuery.data?.items ?? [] : [];
+  const totalPages: number =
+    (mode === "brigades" ? brigadesQuery.data?.totalPages : mastersQuery.data?.masters?.totalPages) || 1;
+  const resultCount = mode === "brigades" ? brigades.length : masters.length;
 
   const selectedRegion = armeniaRegions.find((r) => r.id === regionId);
 
@@ -309,6 +336,8 @@ export default function SearchPageContent() {
               </div>
             </div>
 
+            {/* Brigades have no price of their own - it's agreed per order. */}
+            {mode === "masters" && (
             <div>
               <h3 className="font-semibold text-lg text-gray-900 dark:text-foreground mb-4">{t("search_price", "Price")}</h3>
               <div className="space-y-3">
@@ -349,6 +378,7 @@ export default function SearchPageContent() {
                 <p className="text-xs text-gray-500 dark:text-gray-400">{t("currency_amd", "AMD")}</p>
               </div>
             </div>
+            )}
 
             {hasExtraFilters && (
               <Button variant="outline" className="w-full" onClick={clearFilters}>
@@ -360,26 +390,57 @@ export default function SearchPageContent() {
 
           {/* Right Content */}
           <div className="flex-1 space-y-6">
-            {/* Sort bar */}
-            <div className="flex items-center justify-end gap-3">
-              <Label htmlFor="sort-by" className="text-sm text-gray-600 dark:text-gray-400 shrink-0">
-                {t("search_sort_by", "Sort by")}
-              </Label>
-              <Select
-                value={sortBy}
-                onValueChange={(val) => {
-                  setSortBy(val === "rating" ? "rating" : "relevance");
-                  setPage(1);
-                }}
-              >
-                <SelectTrigger id="sort-by" className="w-48 bg-white dark:bg-card border-gray-300 dark:border-border">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="relevance">{t("search_sort_relevance", "Relevance")}</SelectItem>
-                  <SelectItem value="rating">{t("search_sort_rating", "Highest rated")}</SelectItem>
-                </SelectContent>
-              </Select>
+            {/* Masters / Brigades switch + sort bar */}
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div role="tablist" className="inline-flex rounded-lg bg-gray-100 dark:bg-zinc-900 p-1">
+                {([
+                  { key: "masters", label: t("search_tab_masters", "Masters"), icon: User },
+                  { key: "brigades", label: t("search_tab_brigades", "Brigades"), icon: Users },
+                ] as const).map(({ key, label, icon: Icon }) => (
+                  <button
+                    key={key}
+                    role="tab"
+                    aria-selected={mode === key}
+                    onClick={() => switchMode(key)}
+                    className={cn(
+                      "flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium transition-colors",
+                      mode === key
+                        ? "bg-white dark:bg-zinc-800 text-brand shadow-sm"
+                        : "text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-foreground",
+                    )}
+                  >
+                    <Icon className="w-4 h-4" />
+                    {label}
+                  </button>
+                ))}
+              </div>
+
+              <div className="flex items-center gap-3">
+                <Label htmlFor="sort-by" className="text-sm text-gray-600 dark:text-gray-400 shrink-0">
+                  {t("search_sort_by", "Sort by")}
+                </Label>
+                <Select
+                  value={sortBy}
+                  onValueChange={(val) => {
+                    setSortBy(val === "rating" || val === "members" || val === "jobs" ? val : "relevance");
+                    setPage(1);
+                  }}
+                >
+                  <SelectTrigger id="sort-by" className="w-48 bg-white dark:bg-card border-gray-300 dark:border-border">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="relevance">{t("search_sort_relevance", "Relevance")}</SelectItem>
+                    <SelectItem value="rating">{t("search_sort_rating", "Highest rated")}</SelectItem>
+                    {mode === "brigades" && (
+                      <>
+                        <SelectItem value="members">{t("search_sort_members", "Largest team")}</SelectItem>
+                        <SelectItem value="jobs">{t("search_sort_jobs", "Most jobs done")}</SelectItem>
+                      </>
+                    )}
+                  </SelectContent>
+                </Select>
+              </div>
             </div>
 
             {isLoading ? (
@@ -390,10 +451,23 @@ export default function SearchPageContent() {
               <div className="bg-red-50 text-red-600 p-4 rounded-lg text-center">
                 {t("search_failed", "Failed to load search results.")}
               </div>
-            ) : masters.length === 0 ? (
+            ) : resultCount === 0 ? (
               <div className="bg-gray-50 dark:bg-zinc-900 border border-gray-100 dark:border-zinc-800 p-12 rounded-xl text-center">
-                <p className="text-gray-500 dark:text-gray-400 text-lg">{t("search_no_results", "No masters found matching your criteria.")}</p>
+                <p className="text-gray-500 dark:text-gray-400 text-lg">
+                  {mode === "brigades"
+                    ? t("search_no_brigades", "No brigades found matching your criteria.")
+                    : t("search_no_results", "No masters found matching your criteria.")}
+                </p>
               </div>
+            ) : mode === "brigades" ? (
+              brigades.map((brigade) => (
+                <BrigadeSearchCard
+                  key={brigade.id}
+                  brigade={brigade}
+                  getSkillName={getLocalizedSkillName}
+                  currentUserId={user?.id}
+                />
+              ))
             ) : (
               <>
                 {masters.map((master: Master) => {

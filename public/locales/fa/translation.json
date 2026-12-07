@@ -746,5 +746,15 @@
   "order_cancel_not_pending": "فقط سفارش‌هایی که منتظر پاسخ هستند قابل لغو هستند.",
   "order_cancel_not_sender": "فقط فرستنده این پیشنهاد می‌تواند آن را لغو کند. شما می‌توانید آن را رد کنید.",
   "notif_order_cancelled_title": "سفارش لغو شد",
-  "notif_order_cancelled_message": "{{name}} سفارش را لغو کرد."
+  "notif_order_cancelled_message": "{{name}} سفارش را لغو کرد.",
+  "search_tab_masters": "استادکاران",
+  "search_tab_brigades": "گروه‌ها",
+  "search_sort_members": "بزرگ‌ترین تیم",
+  "search_sort_jobs": "بیشترین کار انجام‌شده",
+  "search_no_brigades": "هیچ گروهی مطابق با معیارهای شما یافت نشد.",
+  "brigade_led_by": "سرپرست:",
+  "brigade_members_count": "تیم {{count}} نفره",
+  "brigade_jobs_done": "کارهای انجام‌شده: {{count}}",
+  "brigade_available_today": "{{available}} از {{total}} نفر امروز آزادند",
+  "brigade_busy_today": "امروز مشغول‌اند"
 }

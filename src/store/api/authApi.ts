@@ -3,7 +3,7 @@ import type { BaseQueryApi, FetchArgs } from '@reduxjs/toolkit/query';
 import type { RootState } from '../index';
 import { logout } from '../slices/authSlice';
 import { io } from 'socket.io-client';
-import type { Notification as AppNotification, MastersQueryArgs, Master, Technique, TechniquesQueryArgs, FavoriteIds, FavoriteMaster } from '@/types';
+import type { Notification as AppNotification, MastersQueryArgs, BrigadesQueryArgs, BrigadeSearchItem, Master, Technique, TechniquesQueryArgs, FavoriteIds, FavoriteMaster } from '@/types';
 import i18n from '@/i18n';
 import { localizeNotification } from '@/lib/notification-i18n';
 
@@ -11,8 +11,8 @@ const backendUrl = import.meta.env.VITE_BACK_URL || 'http://localhost:3000';
 const baseUrl = backendUrl.startsWith('http') ? `${backendUrl}/auth/` : `https://${backendUrl}/auth/`;
 
 /** Builds the query string shared by the masters list and the global search. */
-function buildMastersQuery(path: string, args: MastersQueryArgs): string {
-  const { page = 1, limit = 10, search, regionId, cityId, topRated, availableNow, sortBy, skills, minRating, maxRating, priceUnit, minPrice, maxPrice } = args;
+function buildMastersQuery(path: string, args: MastersQueryArgs | BrigadesQueryArgs): string {
+  const { page = 1, limit = 10, search, regionId, cityId, topRated, availableNow, sortBy, skills, minRating, maxRating, priceUnit, minPrice, maxPrice } = args as MastersQueryArgs & BrigadesQueryArgs;
   const params = new URLSearchParams({ page: String(page), limit: String(limit) });
   if (search) params.set('search', search);
   if (regionId) params.set('regionId', regionId);
@@ -88,6 +88,9 @@ export const authApi = createApi({
     }),
     globalSearch: builder.query({
       query: (args: MastersQueryArgs) => buildMastersQuery('search', args),
+    }),
+    searchBrigades: builder.query<{ items: BrigadeSearchItem[]; total: number; totalPages: number }, BrigadesQueryArgs>({
+      query: (args) => buildMastersQuery('search/brigades', args),
     }),
     getMasterById: builder.query({
       query: (id: string) => `masters/${id}`,
@@ -549,6 +552,7 @@ export const {
   useGetProfileQuery,
   useGetMastersQuery,
   useGlobalSearchQuery,
+  useSearchBrigadesQuery,
   useSearchBrigadeInviteesQuery,
   useSearchOrderClientsQuery,
   useGetMasterByIdQuery,

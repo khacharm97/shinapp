@@ -87,6 +87,27 @@ export interface Brigade {
   owner?: User; // Adding this for the GET /brigades/:id endpoint
 }
 
+/** A brigade as listed on the search page: owner + accepted members ("crew"). */
+export interface BrigadeSearchItem {
+  id: string;
+  name: string;
+  about?: string | null;
+  createdAt: string;
+  owner: { id: string; name?: string | null; avatarUrl?: string | null };
+  members: { id: string; name?: string | null; avatarUrl?: string | null }[];
+  /** Owner included. */
+  membersCount: number;
+  /** Every skill any crew member has. */
+  skills: string[];
+  /** Every place any crew member works. */
+  locations: { regionId: string; cityId?: string | null }[];
+  rating: number;
+  reviewsCount: number;
+  completedJobs: number;
+  /** Crew members who can take work today. */
+  availableCount: number;
+}
+
 export interface Notification {
   id: string;
   userId: string;

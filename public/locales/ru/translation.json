@@ -764,5 +764,15 @@
   "order_cancel_not_pending": "Отменить можно только заказы, ожидающие ответа.",
   "order_cancel_not_sender": "Отменить предложение может только тот, кто его отправил. Вы можете его отклонить.",
   "notif_order_cancelled_title": "Заказ отменён",
-  "notif_order_cancelled_message": "{{name}} отменил(а) заказ."
+  "notif_order_cancelled_message": "{{name}} отменил(а) заказ.",
+  "search_tab_masters": "Мастера",
+  "search_tab_brigades": "Бригады",
+  "search_sort_members": "Размеру команды",
+  "search_sort_jobs": "Количеству работ",
+  "search_no_brigades": "Бригады, соответствующие вашим критериям, не найдены.",
+  "brigade_led_by": "Руководитель:",
+  "brigade_members_count": "Команда: {{count}}",
+  "brigade_jobs_done": "Выполнено работ: {{count}}",
+  "brigade_available_today": "Свободны сегодня: {{available}} из {{total}}",
+  "brigade_busy_today": "Заняты сегодня"
 }

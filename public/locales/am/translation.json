@@ -764,5 +764,15 @@
   "order_cancel_not_pending": "Կարելի է չեղարկել միայն պատասխանի սպասող պատվերները։",
   "order_cancel_not_sender": "Միայն առաջարկն ուղարկողը կարող է այն չեղարկել։ Դուք կարող եք մերժել այն։",
   "notif_order_cancelled_title": "Պատվերը չեղարկվեց",
-  "notif_order_cancelled_message": "{{name}}-ն չեղարկել է պատվերը։"
+  "notif_order_cancelled_message": "{{name}}-ն չեղարկել է պատվերը։",
+  "search_tab_masters": "Վարպետներ",
+  "search_tab_brigades": "Բրիգադներ",
+  "search_sort_members": "Թիմի չափի",
+  "search_sort_jobs": "Աշխատանքների քանակի",
+  "search_no_brigades": "Ձեր չափանիշներին համապատասխանող բրիգադներ չգտնվեցին:",
+  "brigade_led_by": "Ղեկավար՝",
+  "brigade_members_count": "Թիմ՝ {{count}} հոգի",
+  "brigade_jobs_done": "Կատարված աշխատանքներ՝ {{count}}",
+  "brigade_available_today": "Այսօր ազատ են՝ {{available}}/{{total}}",
+  "brigade_busy_today": "Այսօր զբաղված են"
 }

@@ -53,6 +53,21 @@ export interface MastersQueryArgs {
   maxPrice?: number;
 }
 
+export interface BrigadesQueryArgs {
+  page?: number;
+  limit?: number;
+  search?: string;
+  regionId?: string;
+  cityId?: string;
+  topRated?: boolean;
+  availableNow?: boolean;
+  sortBy?: 'relevance' | 'rating' | 'members' | 'jobs';
+  /** Skill keys - a brigade matches if any crew member has one. */
+  skills?: string[];
+  minRating?: number;
+  maxRating?: number;
+}
+
 export interface TechniquesQueryArgs {
   page?: number;
   limit?: number;

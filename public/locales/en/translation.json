@@ -764,5 +764,15 @@
   "order_cancel_not_pending": "Only orders still waiting for a response can be cancelled.",
   "order_cancel_not_sender": "Only the person who sent this offer can cancel it. You can reject it instead.",
   "notif_order_cancelled_title": "Order Cancelled",
-  "notif_order_cancelled_message": "{{name}} has cancelled the order."
+  "notif_order_cancelled_message": "{{name}} has cancelled the order.",
+  "search_tab_masters": "Masters",
+  "search_tab_brigades": "Brigades",
+  "search_sort_members": "Largest team",
+  "search_sort_jobs": "Most jobs done",
+  "search_no_brigades": "No brigades found matching your criteria.",
+  "brigade_led_by": "Led by",
+  "brigade_members_count": "Team of {{count}}",
+  "brigade_jobs_done": "Jobs done: {{count}}",
+  "brigade_available_today": "{{available}} of {{total}} free today",
+  "brigade_busy_today": "Busy today"
 }
