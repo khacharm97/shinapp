@@ -757,5 +757,12 @@
   "brigade_jobs_done": "کارهای انجام‌شده: {{count}}",
   "brigade_available_today": "{{available}} از {{total}} نفر امروز آزادند",
   "brigade_busy_today": "امروز مشغول‌اند",
-  "auth_error_google_failed": "ورود با گوگل ناموفق بود. لطفاً دوباره تلاش کنید."
+  "auth_error_google_failed": "ورود با گوگل ناموفق بود. لطفاً دوباره تلاش کنید.",
+  "brigade_image": "تصویر گروه",
+  "brigade_image_add": "افزودن تصویر",
+  "brigade_image_hint": "JPG، PNG یا WebP، حداکثر ۵ مگابایت. در جستجو و صفحه گروه نمایش داده می‌شود.",
+  "brigade_image_change": "تغییر",
+  "brigade_image_remove": "حذف",
+  "brigade_image_type_error": "لطفاً یک تصویر JPG، PNG یا WebP انتخاب کنید.",
+  "brigade_image_size_error": "حجم تصویر باید حداکثر ۵ مگابایت باشد."
 }

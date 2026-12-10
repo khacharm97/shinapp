@@ -1,13 +1,19 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { Plus, Loader2, Users, X, Pencil, Trash2 } from "lucide-react";
+import { Plus, Loader2, Users, X, Pencil, Trash2, ImagePlus } from "lucide-react";
 import {
   useGetBrigadesQuery,
   useCreateBrigadeMutation,
   useUpdateBrigadeMutation,
   useDeleteBrigadeMutation,
+  useUploadBrigadeImageMutation,
+  useDeleteBrigadeImageMutation,
   useSearchBrigadeInviteesQuery
 } from "@/store/api/authApi";
+
+// Must match the gateway's limits for POST profile/brigade/:id/image.
+const MAX_BRIGADE_IMAGE_SIZE = 5 * 1024 * 1024;
+const BRIGADE_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
 import type { User, Brigade, BrigadeMember } from "@/types";
 import { getImageUrl } from "@/utils";
 
@@ -42,6 +48,8 @@ export function BrigadesTab({ profileData, className = "mt-8" }: { profileData: 
   const [createBrigade, { isLoading: isCreating }] = useCreateBrigadeMutation();
   const [updateBrigade, { isLoading: isUpdating }] = useUpdateBrigadeMutation();
   const [deleteBrigade, { isLoading: isDeleting }] = useDeleteBrigadeMutation();
+  const [uploadBrigadeImage, { isLoading: isUploadingImage }] = useUploadBrigadeImageMutation();
+  const [deleteBrigadeImage, { isLoading: isRemovingImage }] = useDeleteBrigadeImageMutation();
   const [isOpen, setIsOpen] = useState(false);
   const [editBrigadeId, setEditBrigadeId] = useState<string | null>(null);
 
@@ -55,6 +63,43 @@ export function BrigadesTab({ profileData, className = "mt-8" }: { profileData: 
   const [removeMemberIds, setRemoveMemberIds] = useState<string[]>([]); // IDs of existing members to remove
 
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  // Picture: the saved one (edit mode), a newly picked file, or a removal.
+  const [existingImageUrl, setExistingImageUrl] = useState<string | null>(null);
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const imageInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    return () => {
+      if (imagePreview) URL.revokeObjectURL(imagePreview);
+    };
+  }, [imagePreview]);
+
+  const shownImage = imagePreview || (existingImageUrl ? getImageUrl(existingImageUrl) : null);
+
+  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = ""; // allow re-picking the same file
+    if (!file) return;
+    if (!BRIGADE_IMAGE_TYPES.includes(file.type)) {
+      setErrorMsg(t("brigade_image_type_error", "Please choose a JPG, PNG or WebP image."));
+      return;
+    }
+    if (file.size > MAX_BRIGADE_IMAGE_SIZE) {
+      setErrorMsg(t("brigade_image_size_error", "The image must be 5 MB or smaller."));
+      return;
+    }
+    setErrorMsg(null);
+    setImageFile(file);
+    setImagePreview(URL.createObjectURL(file));
+  };
+
+  const handleRemoveImage = () => {
+    setImageFile(null);
+    setImagePreview(null);
+    setExistingImageUrl(null);
+  };
 
   useEffect(() => {
     const timer = setTimeout(() => setDebouncedSearch(inviteInput), 300);
@@ -83,6 +128,9 @@ export function BrigadesTab({ profileData, className = "mt-8" }: { profileData: 
     setExistingMembers([]);
     setRemoveMemberIds([]);
     setEditBrigadeId(null);
+    setExistingImageUrl(null);
+    setImageFile(null);
+    setImagePreview(null);
   };
 
   const handleOpenCreate = () => {
@@ -96,6 +144,7 @@ export function BrigadesTab({ profileData, className = "mt-8" }: { profileData: 
     setName(brigade.name);
     setAbout(brigade.about || "");
     setExistingMembers(brigade.members || []);
+    setExistingImageUrl(brigade.imageUrl || null);
     setIsOpen(true);
   };
 
@@ -127,6 +176,7 @@ export function BrigadesTab({ profileData, className = "mt-8" }: { profileData: 
     }
 
     try {
+      let brigadeId: string;
       if (editBrigadeId) {
         await updateBrigade({
           id: editBrigadeId,
@@ -135,12 +185,25 @@ export function BrigadesTab({ profileData, className = "mt-8" }: { profileData: 
           invites,
           removeMemberIds
         }).unwrap();
+        brigadeId = editBrigadeId;
       } else {
-        await createBrigade({
+        const created = await createBrigade({
           name: name.trim(),
           about: about.trim(),
           invites
         }).unwrap();
+        brigadeId = created.id;
+        // From here on a retry must update this brigade, not create another.
+        setEditBrigadeId(brigadeId);
+      }
+
+      // The picture is saved after the brigade itself, since a new brigade
+      // needs its id first.
+      const savedImageUrl = brigades?.find((b: Brigade) => b.id === brigadeId)?.imageUrl ?? null;
+      if (imageFile) {
+        await uploadBrigadeImage({ id: brigadeId, file: imageFile }).unwrap();
+      } else if (savedImageUrl && !existingImageUrl) {
+        await deleteBrigadeImage(brigadeId).unwrap();
       }
       setIsOpen(false);
       resetForm();
@@ -169,7 +232,7 @@ export function BrigadesTab({ profileData, className = "mt-8" }: { profileData: 
     }
   };
 
-  const isLoading = isCreating || isUpdating;
+  const isLoading = isCreating || isUpdating || isUploadingImage || isRemovingImage;
 
   return (
     <div className={`w-full bg-white dark:bg-card p-6 sm:p-8 rounded-2xl shadow-sm border border-slate-200 dark:border-border ${className}`}>
@@ -198,6 +261,42 @@ export function BrigadesTab({ profileData, className = "mt-8" }: { profileData: 
               </DialogDescription>
             </DialogHeader>
             <div className="space-y-4 py-4">
+              <div className="space-y-2">
+                <Label>{t("brigade_image", "Brigade Picture")}</Label>
+                <input
+                  ref={imageInputRef}
+                  type="file"
+                  accept={BRIGADE_IMAGE_TYPES.join(",")}
+                  className="hidden"
+                  onChange={handleImageChange}
+                />
+                {shownImage ? (
+                  <div className="relative h-36 w-full rounded-md overflow-hidden border border-slate-200 dark:border-zinc-800 bg-slate-100 dark:bg-zinc-900">
+                    <img src={shownImage} alt="" className="w-full h-full object-cover" />
+                    <div className="absolute top-2 end-2 flex gap-2">
+                      <Button type="button" size="sm" variant="secondary" onClick={() => imageInputRef.current?.click()}>
+                        <Pencil className="w-3.5 h-3.5 me-1" />
+                        {t("brigade_image_change", "Change")}
+                      </Button>
+                      <Button type="button" size="sm" variant="secondary" className="text-red-600" onClick={handleRemoveImage}>
+                        <Trash2 className="w-3.5 h-3.5 me-1" />
+                        {t("brigade_image_remove", "Remove")}
+                      </Button>
+                    </div>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => imageInputRef.current?.click()}
+                    className="h-36 w-full rounded-md border-2 border-dashed border-slate-200 dark:border-zinc-700 hover:border-brand hover:text-brand text-slate-500 dark:text-gray-400 flex flex-col items-center justify-center gap-2 transition-colors"
+                  >
+                    <ImagePlus className="w-6 h-6" />
+                    <span className="text-sm font-medium">{t("brigade_image_add", "Add a picture")}</span>
+                    <span className="text-xs text-slate-400 dark:text-zinc-500">{t("brigade_image_hint", "JPG, PNG or WebP, up to 5 MB. Shown in search and on the brigade page.")}</span>
+                  </button>
+                )}
+              </div>
+
               <div className="space-y-2">
                 <Label>{t("brigade_name", "Brigade Name")}</Label>
                 <Input
@@ -332,9 +431,17 @@ export function BrigadesTab({ profileData, className = "mt-8" }: { profileData: 
             <div key={brigade.id} className="border border-slate-200 dark:border-border rounded-xl p-5 group hover:shadow-md transition-all">
               <div className="flex items-center justify-between mb-4">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-lg bg-brand/10 flex items-center justify-center text-brand font-bold">
-                    <Users className="w-5 h-5" />
-                  </div>
+                  {brigade.imageUrl ? (
+                    <img
+                      src={getImageUrl(brigade.imageUrl) || ""}
+                      alt=""
+                      className="w-10 h-10 rounded-lg object-cover bg-slate-100 dark:bg-zinc-800"
+                    />
+                  ) : (
+                    <div className="w-10 h-10 rounded-lg bg-brand/10 flex items-center justify-center text-brand font-bold">
+                      <Users className="w-5 h-5" />
+                    </div>
+                  )}
                   <div>
                     <h3 className="font-semibold text-slate-900 dark:text-foreground">{brigade.name}</h3>
                     <p className="text-xs text-slate-500 dark:text-gray-400">{t("brigade_owner", "Owner")}: {profileData?.name || t("you", "You")}</p>

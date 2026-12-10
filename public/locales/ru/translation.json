@@ -775,5 +775,12 @@
   "brigade_jobs_done": "Выполнено работ: {{count}}",
   "brigade_available_today": "Свободны сегодня: {{available}} из {{total}}",
   "brigade_busy_today": "Заняты сегодня",
-  "auth_error_google_failed": "Не удалось войти через Google. Попробуйте ещё раз."
+  "auth_error_google_failed": "Не удалось войти через Google. Попробуйте ещё раз.",
+  "brigade_image": "Фото бригады",
+  "brigade_image_add": "Добавить фото",
+  "brigade_image_hint": "JPG, PNG или WebP, до 5 МБ. Показывается в поиске и на странице бригады.",
+  "brigade_image_change": "Изменить",
+  "brigade_image_remove": "Удалить",
+  "brigade_image_type_error": "Выберите изображение JPG, PNG или WebP.",
+  "brigade_image_size_error": "Размер изображения не должен превышать 5 МБ."
 }

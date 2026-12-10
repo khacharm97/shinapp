@@ -201,6 +201,21 @@ export const authApi = createApi({
       }),
       invalidatesTags: ['Profile'],
     }),
+    uploadBrigadeImage: builder.mutation({
+      query: ({ id, file }: { id: string; file: File }) => {
+        const formData = new FormData();
+        formData.append('file', file);
+        return { url: `profile/brigade/${id}/image`, method: 'POST', body: formData };
+      },
+      invalidatesTags: ['Profile'],
+    }),
+    deleteBrigadeImage: builder.mutation({
+      query: (id: string) => ({
+        url: `profile/brigade/${id}/image`,
+        method: 'DELETE',
+      }),
+      invalidatesTags: ['Profile'],
+    }),
     getNotifications: builder.query<{ notifications: AppNotification[] }, void>({
       query: () => 'notifications',
       providesTags: ['Profile'],
@@ -569,6 +584,8 @@ export const {
   useCreateBrigadeMutation,
   useUpdateBrigadeMutation,
   useDeleteBrigadeMutation,
+  useUploadBrigadeImageMutation,
+  useDeleteBrigadeImageMutation,
   useGetNotificationsQuery,
   useMarkNotificationReadMutation,
   useMarkAllNotificationsReadMutation,

@@ -775,5 +775,12 @@
   "brigade_jobs_done": "Jobs done: {{count}}",
   "brigade_available_today": "{{available}} of {{total}} free today",
   "brigade_busy_today": "Busy today",
-  "auth_error_google_failed": "Google sign-in failed. Please try again."
+  "auth_error_google_failed": "Google sign-in failed. Please try again.",
+  "brigade_image": "Brigade Picture",
+  "brigade_image_add": "Add a picture",
+  "brigade_image_hint": "JPG, PNG or WebP, up to 5 MB. Shown in search and on the brigade page.",
+  "brigade_image_change": "Change",
+  "brigade_image_remove": "Remove",
+  "brigade_image_type_error": "Please choose a JPG, PNG or WebP image.",
+  "brigade_image_size_error": "The image must be 5 MB or smaller."
 }

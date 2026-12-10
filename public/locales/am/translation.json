@@ -775,5 +775,12 @@
   "brigade_jobs_done": "Կատարված աշխատանքներ՝ {{count}}",
   "brigade_available_today": "Այսօր ազատ են՝ {{available}}/{{total}}",
   "brigade_busy_today": "Այսօր զբաղված են",
-  "auth_error_google_failed": "Google-ով մուտքը չհաջողվեց։ Խնդրում ենք փորձել կրկին։"
+  "auth_error_google_failed": "Google-ով մուտքը չհաջողվեց։ Խնդրում ենք փորձել կրկին։",
+  "brigade_image": "Բրիգադի նկար",
+  "brigade_image_add": "Ավելացնել նկար",
+  "brigade_image_hint": "JPG, PNG կամ WebP, մինչև 5 ՄԲ։ Ցուցադրվում է որոնման մեջ և բրիգադի էջում։",
+  "brigade_image_change": "Փոխել",
+  "brigade_image_remove": "Հեռացնել",
+  "brigade_image_type_error": "Ընտրեք JPG, PNG կամ WebP նկար։",
+  "brigade_image_size_error": "Նկարը պետք է լինի 5 ՄԲ-ից ոչ ավել։"
 }

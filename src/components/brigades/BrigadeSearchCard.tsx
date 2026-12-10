@@ -1,12 +1,12 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Award, Briefcase, CheckCircle2, Crown, MapPin, Star, Users } from "lucide-react";
 import type { BrigadeSearchItem } from "@/types";
 import { formatLocation, getImageUrl, isTopRated } from "@/utils";
 import { useCardLink } from "@/lib/use-card-link";
+import { CrewAvatar } from "./CrewAvatar";
 
-const AVATAR_FALLBACK =
-  "https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&q=80&w=600";
 const MAX_AVATARS = 4;
 const MAX_SKILLS = 6;
 
@@ -17,34 +17,25 @@ interface Props {
   currentUserId?: string;
 }
 
-function Avatar({ person, className }: { person: BrigadeSearchItem["owner"]; className: string }) {
-  return (
-    <img
-      src={person.avatarUrl ? getImageUrl(person.avatarUrl) || AVATAR_FALLBACK : AVATAR_FALLBACK}
-      alt={person.name || ""}
-      title={person.name || ""}
-      className={className}
-      onError={(e) => {
-        e.currentTarget.src = AVATAR_FALLBACK;
-      }}
-    />
-  );
-}
-
 /**
- * Brigades have no picture of their own, so the card is built from the crew:
- * the owner's photo up front with the members' photos stacked beside it, and
- * team stats (size, rating, jobs done, who is free today) in place of a price.
+ * The card leads with the brigade's own picture when the owner uploaded one,
+ * with the whole crew (owner first) stacked under it. Without a picture it is
+ * built from the crew: the owner's photo up front, members stacked beneath.
+ * Team stats (size, rating, jobs done, who is free today) stand in for a price.
  */
 export function BrigadeSearchCard({ brigade, getSkillName, currentUserId }: Props) {
   const { t, i18n } = useTranslation();
   const cardLink = useCardLink();
+  const [imageFailed, setImageFailed] = useState(false);
 
   const isMine =
     !!currentUserId &&
     (brigade.owner.id === currentUserId || brigade.members.some((m) => m.id === currentUserId));
-  const shownMembers = brigade.members.slice(0, MAX_AVATARS);
-  const hiddenMembers = brigade.members.length - shownMembers.length;
+  const brigadeImage = !imageFailed && brigade.imageUrl ? getImageUrl(brigade.imageUrl) : null;
+  // With a brigade picture the owner moves into the stacked row.
+  const stacked = brigadeImage ? [brigade.owner, ...brigade.members] : brigade.members;
+  const shownMembers = stacked.slice(0, MAX_AVATARS);
+  const hiddenMembers = stacked.length - shownMembers.length;
   const locations = brigade.locations.map((p) => formatLocation(p, i18n.language)).filter(Boolean);
 
   return (
@@ -57,28 +48,39 @@ export function BrigadeSearchCard({ brigade, getSkillName, currentUserId }: Prop
         {t("brigade_label", "Brigade")}
       </div>
 
-      {/* Crew: owner big, members stacked underneath */}
+      {/* Brigade picture (or the owner) big, the rest of the crew stacked underneath */}
       <div className="w-full md:w-48 shrink-0 flex flex-col items-center mb-6 md:mb-0 md:me-6 mt-4 md:mt-2">
-        <div className="relative">
-          <Avatar
-            person={brigade.owner}
-            className="w-24 h-24 md:w-28 md:h-28 rounded-full object-cover shadow-sm bg-white dark:bg-zinc-800 border-2 border-white dark:border-zinc-700"
+        {brigadeImage ? (
+          <img
+            src={brigadeImage}
+            alt={brigade.name}
+            className="w-32 h-24 md:w-40 md:h-28 rounded-xl object-cover shadow-sm bg-white dark:bg-zinc-800 border-2 border-white dark:border-zinc-700"
+            onError={() => setImageFailed(true)}
           />
-          <div
-            className="absolute -bottom-1 -end-1 w-8 h-8 rounded-full bg-amber-400 border-2 border-white dark:border-zinc-900 flex items-center justify-center shadow"
-            title={t("brigade_owner", "Owner")}
-          >
-            <Crown className="w-4 h-4 text-white" />
+        ) : (
+          <div className="relative">
+            <CrewAvatar
+              person={brigade.owner}
+              className="size-24 md:size-28 shadow-sm bg-white dark:bg-zinc-800 border-2 border-white dark:border-zinc-700"
+              textClassName="text-3xl md:text-4xl"
+            />
+            <div
+              className="absolute -bottom-1 -end-1 w-8 h-8 rounded-full bg-amber-400 border-2 border-white dark:border-zinc-900 flex items-center justify-center shadow"
+              title={t("brigade_owner", "Owner")}
+            >
+              <Crown className="w-4 h-4 text-white" />
+            </div>
           </div>
-        </div>
+        )}
 
-        {brigade.members.length > 0 && (
+        {stacked.length > 0 && (
           <div className="flex items-center -space-x-2 rtl:space-x-reverse mt-3">
             {shownMembers.map((m) => (
-              <Avatar
+              <CrewAvatar
                 key={m.id}
                 person={m}
-                className="w-9 h-9 rounded-full object-cover border-2 border-gray-100 dark:border-zinc-900 bg-white dark:bg-zinc-800"
+                className="size-9 border-2 border-gray-100 dark:border-zinc-900 bg-white dark:bg-zinc-800"
+                textClassName="text-xs"
               />
             ))}
             {hiddenMembers > 0 && (

@@ -80,6 +80,7 @@ export interface Brigade {
   id: string;
   name: string;
   about?: string | null;
+  imageUrl?: string | null;
   ownerId: string;
   createdAt: string;
   updatedAt: string;
@@ -92,6 +93,7 @@ export interface BrigadeSearchItem {
   id: string;
   name: string;
   about?: string | null;
+  imageUrl?: string | null;
   createdAt: string;
   owner: { id: string; name?: string | null; avatarUrl?: string | null };
   members: { id: string; name?: string | null; avatarUrl?: string | null }[];

@@ -10,6 +10,7 @@ import { useAppSelector } from "@/store/hooks";
 import { Button } from "@/components/ui/button";
 import { SEO } from '@/components/seo';
 import { CreateOrderModal } from "@/components/orders/CreateOrderModal";
+import { CrewAvatar } from "@/components/brigades/CrewAvatar";
 import brigadeBg from '@/assets/brigade.webp';
 
 
@@ -102,9 +103,12 @@ export default function BrigadeDetailsPageContent() {
           {/* Banner image */}
           <div className="h-48 md:h-64 w-full bg-slate-200 dark:bg-zinc-800 overflow-hidden">
             <img
-              src={brigadeBg}
-              alt="Brigade banner"
+              src={brigade.imageUrl ? getImageUrl(brigade.imageUrl) || brigadeBg : brigadeBg}
+              alt={brigade.name || "Brigade banner"}
               className="w-full h-full object-cover"
+              onError={(e) => {
+                if (e.currentTarget.src !== brigadeBg) e.currentTarget.src = brigadeBg;
+              }}
             />
           </div>
 
@@ -206,16 +210,7 @@ export default function BrigadeDetailsPageContent() {
                 {brigade.owner && (
                   <Link to={`/masters/${brigade.owner.id}`} className="block group">
                     <div className="bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-xl p-4 flex gap-4 items-center hover:shadow-md transition-shadow">
-                      <div className="w-12 h-12 rounded-full overflow-hidden bg-slate-200 dark:bg-zinc-800 shrink-0">
-                        <img
-                          src={brigade.owner.avatarUrl ? getImageUrl(brigade.owner.avatarUrl) || "" : "https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&q=80&w=600"}
-                          alt={brigade.owner.name || "Owner"}
-                          className="w-full h-full object-cover"
-                          onError={(e) => {
-                            e.currentTarget.src = "https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&q=80&w=600";
-                          }}
-                        />
-                      </div>
+                      <CrewAvatar person={brigade.owner} className="size-12 bg-slate-200 dark:bg-zinc-800" />
                       <div>
                         <h3 className="font-bold text-slate-900 dark:text-foreground group-hover:text-brand transition-colors flex items-center gap-1">
                           {brigade.owner.name || t("search_unnamed_master", "Unnamed Master")}
@@ -231,16 +226,7 @@ export default function BrigadeDetailsPageContent() {
                 {acceptedMembers.map((member: any  ) => (
                   <Link key={member.user.id} to={`/masters/${member.user.id}`} className="block group">
                     <div className="bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-xl p-4 flex gap-4 items-center hover:shadow-md transition-shadow">
-                      <div className="w-12 h-12 rounded-full overflow-hidden bg-slate-200 dark:bg-zinc-800 shrink-0">
-                        <img
-                          src={member.user.avatarUrl ? getImageUrl(member.user.avatarUrl) || "" : "https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&q=80&w=600"}
-                          alt={member.user.name || "Member"}
-                          className="w-full h-full object-cover"
-                          onError={(e) => {
-                            e.currentTarget.src = "https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&q=80&w=600";
-                          }}
-                        />
-                      </div>
+                      <CrewAvatar person={member.user} className="size-12 bg-slate-200 dark:bg-zinc-800" />
                       <div>
                         <h3 className="font-bold text-slate-900 dark:text-foreground group-hover:text-brand transition-colors flex items-center gap-1">
                           {member.user.name || t("search_unnamed_master", "Unnamed Master")}
